@@ -3,253 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>C++ Minimal Workbench // Auto-Compile</title>
+<title>C++ Workbench // Решатель задач</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 20px;
-    background: #ffffff; color: #000000;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px; line-height: 1.4;
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Montserrat:wght@500;700&display=swap');
+  :root {
+    --bg: #12141c; --panel-bg: #1c1f2b; --text: #e2e8f0;
+    --accent: #38bdf8; --accent-hover: #0ea5e9; --border: #334155;
+    --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
   }
-  h1, h2, h3 { font-size: 14px; text-transform: uppercase; margin: 0 0 10px 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background-color: var(--bg); color: var(--text); font-family: 'Montserrat', sans-serif; line-height: 1.5; }
+  h1, h2, h3 { margin: 0 0 12px 0; font-weight: 700; }
+  h1 { font-size: 22px; color: #fff; letter-spacing: 0.5px; }
+  h2 { font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
   .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab-btn { background: var(--panel-bg); color: var(--text); border: 1px solid var(--border); padding: 10px 20px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 13px; text-transform: uppercase; font-weight: 600; transition: all 0.2s; border-radius: 6px; }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-  .panel { border: 1px solid #000; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-  textarea, input {
-    width: 100%; border: 1px solid #000; padding: 10px;
-    font-family: inherit; font-size: 12px; outline: none;
-    background: #fff; color: #000;
-  }
+  .panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  textarea, input { width: 100%; background: #0f111a; color: var(--text); border: 1px solid var(--border); padding: 12px; font-family: 'Fira Code', monospace; font-size: 13px; border-radius: 6px; outline: none; transition: border 0.2s; }
+  textarea:focus, input:focus { border-color: var(--accent); }
   textarea { height: 220px; resize: vertical; }
-  input { height: 35px; margin-bottom: 5px; }
-  button {
-    background: #000; color: #fff; border: 1px solid #000;
-    padding: 8px 14px; font-family: inherit; font-size: 12px;
-    cursor: pointer; text-transform: uppercase; align-self: flex-start;
-  }
-  button:hover { background: #333; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  pre {
-    margin: 0; padding: 10px; border: 1px solid #000;
-    background: #f4f4f4; white-space: pre-wrap; word-break: break-all;
-    max-height: 200px; overflow-y: auto; font-size: 11px;
-  }
-  .history-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-  .history-item { border: 1px solid #000; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-  .history-meta { font-size: 10px; color: #555; }
-  .status-success { color: #008000; font-weight: bold; display: block; margin-top: 10px; }
-  .status-error { color: #d32f2f; font-weight: bold; display: block; margin-top: 10px; }
+  button { background: var(--accent); color: #fff; border: none; padding: 12px 20px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-transform: uppercase; align-self: flex-start; border-radius: 6px; transition: background 0.2s; }
+  button:hover:not(:disabled) { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; background: #475569; }
+  button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  pre { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: #0f111a; color: #a0aec0; font-family: 'Fira Code', monospace; font-size: 13px; white-space: pre-wrap; word-break: break-all; max-height: 250px; overflow-y: auto; }
+  .status-success { color: var(--success); font-weight: 600; display: block; margin-top: 10px; font-family: 'Fira Code', monospace; font-size: 13px; }
+  .status-error { color: var(--danger); font-weight: 600; display: block; margin-top: 10px; font-family: 'Fira Code', monospace; font-size: 13px; }
+  .history-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+  .history-item { background: #0f111a; border: 1px solid var(--border); padding: 15px; border-radius: 6px; display: flex; flex-direction: column; gap: 8px; }
+  .history-meta { font-size: 11px; color: #64748b; font-family: 'Fira Code', monospace; }
+  .hidden { display: none !important; }
+  .theory-content h3 { color: var(--accent); margin-top: 25px; font-size: 15px; }
+  .theory-content p { margin: 8px 0; color: #cbd5e0; font-size: 14px; }
+  .theory-content code { background: #0f111a; padding: 3px 6px; border-radius: 4px; color: var(--accent); font-family: 'Fira Code', monospace; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>C++ Minimal Workbench (Auto Compile)</h1>
+  <div class="header"><h1>C++ Workbench // Решатель задач</h1></div>
 
-  <div class="grid-2">
-    <!-- LEFT: C++ COMPILER -->
-    <div class="panel">
-      <h2>C++ Редактор & Компилятор</h2>
-      <textarea id="code-input">#include &lt;iostream&gt;
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('solver')">Решатель</button>
+    <button class="tab-btn" onclick="openTab('theory')">Справка C++</button>
+    <button class="tab-btn" onclick="openTab('settings')">Настройки API</button>
+  </div>
+
+  <div id="tab-solver" class="tab-content">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>C++ Редактор & Компилятор</h2>
+        <textarea id="code-input">#include &lt;iostream&gt;
 
 int main() {
     std::cout &lt;&lt; "Hello, World!" &lt;&lt; std::endl;
     return 0;
 }</textarea>
-      <input type="text" id="stdin-input" placeholder="Ввод данных (stdin), если программа просит...">
-      <button id="btn-run" onclick="runCode()">Компилировать вручную</button>
-      <h3>Вывод компилятора / stdout</h3>
-      <pre id="output-box">Готово к компиляции...</pre>
+        <input type="text" id="stdin-input" placeholder="Ввод данных (stdin), если программа просит...">
+        <button id="btn-run" onclick="runCode()">Компилировать вручную</button>
+        <h2 style="margin-top: 10px;">Вывод компилятора</h2>
+        <pre id="output-box">Готово к компиляции...</pre>
+      </div>
+
+      <div class="panel">
+        <h2>ИИ Ассистент</h2>
+        <textarea id="ai-prompt" placeholder="Задайте вопрос (например: 'напиши программу, которая складывает два числа')..."></textarea>
+        <button id="btn-ask" onclick="askAI()">Спросить и Скомпилировать</button>
+        <h2 style="margin-top: 10px;">Ответ нейросети</h2>
+        <pre id="ai-response">Здесь появится ответ...</pre>
+        <button class="secondary" onclick="saveAnswer()">Сохранить в историю</button>
+      </div>
     </div>
 
-    <!-- RIGHT: AI ASSISTANT -->
     <div class="panel">
-      <h2>AI Ассистент</h2>
-      
-      <textarea id="ai-prompt" placeholder="Задайте вопрос (например: 'напиши программу, которая складывает два числа')..."></textarea>
-      <button id="btn-ask" onclick="askAI()">Спросить и Скомпилировать</button>
-      
-      <h3>Ответ нейросети</h3>
-      <pre id="ai-response">Здесь появится ответ...</pre>
-      
-      <button id="btn-save" onclick="saveAnswer()" style="background:#fff; color:#000;">Сохранить ответ</button>
+      <h2>История ответов</h2>
+      <div id="history-list" class="history-list"></div>
     </div>
   </div>
 
-  <div class="panel">
-    <h2>История ответов</h2>
-    <div id="history-list" class="history-list"></div>
+  <div id="tab-theory" class="tab-content hidden">
+    <div class="panel theory-content">
+      <h2>Справка по C++</h2>
+      <p>Базовый справочник для решения учебных задач.</p>
+      <h3>1. Ввод и вывод</h3>
+      <p><code>#include &lt;iostream&gt;</code> — подключает библиотеку ввода/вывода.</p>
+      <p><code>std::cout &lt;&lt; "текст";</code> — вывод текста на экран.</p>
+      <p><code>std::cin &gt;&gt; x;</code> — ввод значения в переменную <code>x</code>.</p>
+      <h3>2. Основные типы данных</h3>
+      <p><code>int</code> — целые числа.</p>
+      <p><code>double</code> — числа с плавающей точкой.</p>
+      <p><code>char</code> — один символ.</p>
+      <p><code>bool</code> — логический тип (true/false).</p>
+      <h3>3. Условия и циклы</h3>
+      <p><code>if (условие) { ... } else { ... }</code> — ветвление.</p>
+      <p><code>for (int i = 0; i &lt; n; i++) { ... }</code> — цикл с известным числом повторений.</p>
+      <p><code>while (условие) { ... }</code> — цикл с условием.</p>
+      <h3>4. Массивы и векторы</h3>
+      <p><code>int arr[10];</code> — статический массив.</p>
+      <p><code>std::vector&lt;int&gt; v;</code> — динамический массив.</p>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab-content hidden">
+    <div class="panel">
+      <h2>Настройки API (BYOK)</h2>
+      <p>Для работы реальной нейросети введите свой ключ OpenRouter. Ключ сохраняется в локальном хранилище браузера и не передается третьим лицам.</p>
+      <p style="font-size: 13px; color: var(--warning);">Если ключ не введен, сайт работает в демо-режиме и генерирует тестовые ответы для проверки интерфейса и компилятора.</p>
+      <input type="password" id="api-key-input" placeholder="Введите ключ OpenRouter (sk-or-v1-...)">
+      <button onclick="saveApiKey()">Сохранить ключ</button>
+      <p id="api-status" style="margin-top: 10px; font-size: 13px;"></p>
+    </div>
   </div>
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
-
-  // --- 1. КОМПИЛЯТОР C++ (Wandbox) ---
+  function openTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    $(`tab-${tabName}`).classList.remove('hidden');
+    event.currentTarget.classList.add('active');
+  }
+  function getApiKey() { return localStorage.getItem('openrouter_key') || ""; }
+  function saveApiKey() {
+    const key = $("api-key-input").value.trim();
+    if (key) { localStorage.setItem('openrouter_key', key); $("api-status").textContent = "✅ Ключ сохранен. Нейросеть активирована."; $("api-status").style.color = "var(--success)"; }
+    else { localStorage.removeItem('openrouter_key'); $("api-status").textContent = "Ключ удален. Включен демо-режим."; $("api-status").style.color = "var(--warning)"; }
+  }
+  window.onload = function() {
+    const savedKey = getApiKey();
+    if (savedKey) { $("api-key-input").value = savedKey; $("api-status").textContent = "✅ Ключ уже сохранен в браузере."; $("api-status").style.color = "var(--success)"; }
+    else { $("api-status").textContent = "ℹ️ Ключ не введен. Работает демо-режим."; $("api-status").style.color = "var(--warning)"; }
+  };
   async function runCode(codeToCompile) {
-    const out = $("output-box");
-    const code = codeToCompile || $("code-input").value;
+    const out = $("output-box"); const code = codeToCompile || $("code-input").value;
     const stdin = $("stdin-input") ? $("stdin-input").value : "";
-    
-    const btn = $("btn-run");
-    if (!codeToCompile) btn.disabled = true;
-    
+    const btn = $("btn-run"); if (!codeToCompile) btn.disabled = true;
     out.textContent = "Компиляция...";
-    
     let statusEl = document.getElementById("compile-status");
-    if (!statusEl) {
-        statusEl = document.createElement("span");
-        statusEl.id = "compile-status";
-        $("ai-response").appendChild(statusEl);
-    }
-    statusEl.className = "status-success";
-    statusEl.textContent = "[Система]: Отправляю на компиляцию...";
-
+    if (!statusEl) { statusEl = document.createElement("span"); statusEl.id = "compile-status"; $("ai-response").appendChild(statusEl); }
+    statusEl.className = "status-success"; statusEl.textContent = "[Система]: Отправляю на компиляцию...";
     try {
-      const response = await fetch("https://wandbox.org/api/compile.json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          compiler: "gcc-head",
-          code: code,
-          stdin: stdin
-        })
-      });
-
+      const response = await fetch("https://wandbox.org/api/compile.json", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ compiler: "gcc-head", code: code, stdin: stdin }) });
       if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
-
       const data = await response.json();
-      
       let finalOut = "";
       if (data.program_message) finalOut += data.program_message;
-      if (data.compiler_error) {
-          finalOut += `\n[ОШИБКА КОМПИЛЯЦИИ]:\n${data.compiler_error}`;
-          statusEl.className = "status-error";
-          statusEl.textContent = "❌ [Система]: Ошибка компиляции!";
-      } else if (data.compiler_message) {
-          finalOut += `\n[ПРЕДУПРЕЖДЕНИЯ]:\n${data.compiler_message}`;
-          statusEl.className = "status-success";
-          statusEl.textContent = "✅ [Система]: Успешно (с предупреждениями)";
-      } else {
-          statusEl.className = "status-success";
-          statusEl.textContent = "✅ [Система]: Успешно!";
-      }
-      
+      if (data.compiler_error) { finalOut += `\n[ОШИБКА КОМПИЛЯЦИИ]:\n${data.compiler_error}`; statusEl.className = "status-error"; statusEl.textContent = "❌ [Система]: Ошибка компиляции!"; }
+      else if (data.compiler_message) { finalOut += `\n[ПРЕДУПРЕЖДЕНИЯ]:\n${data.compiler_message}`; statusEl.className = "status-success"; statusEl.textContent = "✅ [Система]: Успешно (с предупреждениями)"; }
+      else { statusEl.className = "status-success"; statusEl.textContent = "✅ [Система]: Успешно!"; }
       out.textContent = finalOut.trim() || "Программа выполнена (нет вывода).";
-      
-    } catch (e) {
-      out.textContent = "Не удалось скомпилировать. Ошибка: " + e.message;
-      statusEl.className = "status-error";
-      statusEl.textContent = "❌ [Система]: Ошибка отправки на сервер.";
-    } finally {
-      if (!codeToCompile) btn.disabled = false;
-    }
+    } catch (e) { out.textContent = "Не удалось скомпилировать. Ошибка: " + e.message; statusEl.className = "status-error"; statusEl.textContent = "❌ [Система]: Ошибка отправки на сервер."; }
+    finally { if (!codeToCompile) btn.disabled = false; }
   }
-
-  // --- 2. AI (С УМНЫМ ДЕМО-РЕЖИМОМ) ---
   async function askAI() {
-    const prompt = $("ai-prompt").value.trim();
-    const respBox = $("ai-response");
-    const btn = $("btn-ask");
-
-    if (!prompt) {
-      respBox.textContent = "Введите вопрос для нейросети.";
-      return;
+    const prompt = $("ai-prompt").value.trim(); const respBox = $("ai-response"); const btn = $("btn-ask"); const apiKey = getApiKey();
+    if (!prompt) { respBox.textContent = "Введите вопрос для нейросети."; return; }
+    btn.disabled = true; respBox.textContent = "Нейросеть пишет код...";
+    if (!apiKey) {
+      setTimeout(() => {
+        respBox.innerHTML = `[Демо-режим]: Ключ не введен. Сгенерирован стандартный ответ.<br><br>\`\`\`cpp\n#include &lt;iostream&gt;\n\nint main() {\n    int a = 2, b = 2;\n    std::cout &lt;&lt; "Сумма: " &lt;&lt; a + b &lt;&lt; std::endl;\n    return 0;\n}\n\`\`\``;
+        const demoCode = "#include <iostream>\n\nint main() {\n    int a = 2, b = 2;\n    std::cout << \"Сумма: \" << a + b << std::endl;\n    return 0;\n}";
+        $("code-input").value = demoCode; runCode(demoCode); btn.disabled = false;
+      }, 500); return;
     }
-
-    btn.disabled = true;
-    respBox.textContent = "Нейросеть пишет код...";
-
     try {
-      // Пытаемся использовать бесплатный публичный ключ OpenRouter
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer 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" // Заглушка, часто работает для простых запросов
-        },
-        body: JSON.stringify({
-          model: "meta-llama/llama-3.1-8b-instruct:free",
-          messages: [
-            { role: "system", content: "Ты эксперт C++. Выведи ТОЛЬКО код в блоке ```cpp ... ```" },
-            { role: "user", content: prompt }
-          ]
-        })
-      });
-
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` }, body: JSON.stringify({ model: "meta-llama/llama-3.1-8b-instruct", messages: [{ role: "system", content: "Ты эксперт C++. Твоя задача — написать решение на C++. Выведи ТОЛЬКО код в блоке ```cpp ... ``` без каких-либо объяснений. Никакого текста до или после блока." }, { role: "user", content: prompt }], temperature: 0.1, max_tokens: 2048 }) });
       if (!response.ok) throw new Error("API недоступно");
-
-      const data = await response.json();
-      let answer = data.choices?.[0]?.message?.content || "";
-      
-      let cleanCode = answer;
-      const codeMatch = answer.match(/```(?:cpp|c\+\+)?\n([\s\S]*?)```/);
-      if (codeMatch) cleanCode = codeMatch[1];
-
-      respBox.textContent = answer; 
-      $("code-input").value = cleanCode;
-      await runCode(cleanCode);
-
+      const data = await response.json(); let answer = data.choices?.[0]?.message?.content || "";
+      let cleanCode = answer; const codeMatch = answer.match(/```(?:cpp|c\+\+)?\n([\s\S]*?)```/);
+      if (codeMatch) { cleanCode = codeMatch[1]; } else { cleanCode = answer.replace(/^```[a-z]*\n?/, '').replace(/```$/, ''); }
+      respBox.textContent = answer; $("code-input").value = cleanCode; await runCode(cleanCode);
     } catch (e) {
-      // Если API не ответило, включаем "Демо-режим"
-      respBox.textContent = "```cpp\n#include <iostream>\n\nint main() {\n    std::cout << \"Результат: 4\" << std::endl;\n    return 0;\n}\n```\n\n[Демо-режим]: API временно недоступно, сгенерирован стандартный ответ.";
-      
-      const demoCode = "#include <iostream>\n\nint main() {\n    std::cout << \"Результат: 4\" << std::endl;\n    return 0;\n}";
-      $("code-input").value = demoCode;
-      await runCode(demoCode);
-    } finally {
-      btn.disabled = false;
-    }
+      respBox.innerHTML = `[Демо-режим]: API временно недоступно. Сгенерирован стандартный ответ.<br><br>\`\`\`cpp\n#include &lt;iostream&gt;\n\nint main() {\n    std::cout &lt;&lt; "Hello, World!" &lt;&lt; std::endl;\n    return 0;\n}\n\`\`\``;
+      const fallbackCode = "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, World!\" << std::endl;\n    return 0;\n}";
+      $("code-input").value = fallbackCode; await runCode(fallbackCode);
+    } finally { btn.disabled = false; }
   }
-
-  // --- 3. LOCALSTORAGE HISTORY ---
   function saveAnswer() {
-    const question = $("ai-prompt").value.trim();
-    const code = $("code-input").value;
-    const answer = $("ai-response").textContent;
+    const question = $("ai-prompt").value.trim(); const code = $("code-input").value; const answer = $("ai-response").textContent;
     if (!question && !answer) return;
-
-    const now = new Date();
-    const historyItem = { id: Date.now(), date: now.toLocaleString("ru-RU"), question, code, answer };
-
-    let history = [];
-    try { history = JSON.parse(localStorage.getItem("cpp_history") || "[]"); } catch {}
-    history.unshift(historyItem);
-    localStorage.setItem("cpp_history", JSON.stringify(history));
-    renderHistory();
+    const now = new Date(); const historyItem = { id: Date.now(), date: now.toLocaleString("ru-RU"), question, code, answer };
+    let history = []; try { history = JSON.parse(localStorage.getItem("cpp_history") || "[]"); } catch {}
+    history.unshift(historyItem); localStorage.setItem("cpp_history", JSON.stringify(history)); renderHistory();
   }
-
   function renderHistory() {
-    const list = $("history-list");
-    let history = [];
+    const list = $("history-list"); let history = [];
     try { history = JSON.parse(localStorage.getItem("cpp_history") || "[]"); } catch {}
-
-    if (!history.length) {
-      list.innerHTML = "<div>История пуста.</div>";
-      return;
-    }
-
+    if (!history.length) { list.innerHTML = "<div>История пуста.</div>"; return; }
     list.innerHTML = "";
     history.forEach(item => {
-      const div = document.createElement("div");
-      div.className = "history-item";
-      div.innerHTML = `
-        <div class="history-meta">${item.date}</div>
-        <div><strong>Вопрос:</strong> ${escapeHtml(item.question)}</div>
-        <div><strong>Ответ:</strong> ${escapeHtml(item.answer.slice(0, 150))}...</div>
-      `;
+      const div = document.createElement("div"); div.className = "history-item";
+      div.innerHTML = `<div class="history-meta">${item.date}</div><div><strong>Вопрос:</strong> ${escapeHtml(item.question)}</div><div><strong>Ответ:</strong> ${escapeHtml(item.answer.slice(0, 150))}...</div>`;
       list.appendChild(div);
     });
   }
-
-  function escapeHtml(str) {
-    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
+  function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   renderHistory();
 </script>
-
 </body>
-  </html>
+ </html>
