@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Презентация // C++ Workbench</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Montserrat:wght@500;700;900&display=swap');
+  :root { --bg: #0f111a; --slide-bg: #1a1d27; --text: #e2e8f0; --accent: #38bdf8; --accent-hover: #0ea5e9; --border: #334155; --success: #22c55e; --danger: #ef4444; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: 'Montserrat', sans-serif; display: flex; flex-direction: column; }
+  .slider-container { flex: 1; position: relative; overflow: hidden; touch-action: pan-y; }
+  .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease; transform: translateX(30px); pointer-events: none; overflow-y: auto; }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  h1 { font-size: 32px; font-weight: 900; color: var(--accent); margin-bottom: 10px; letter-spacing: 1px; }
+  h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 15px; }
+  p { font-size: 14px; max-width: 90%; line-height: 1.5; color: #cbd5e0; margin-bottom: 10px; }
+  ul { text-align: left; max-width: 90%; padding-left: 20px; margin-bottom: 10px; }
+  li { font-size: 14px; color: #cbd5e0; margin-bottom: 6px; line-height: 1.4; }
+  .code-block { background: #0a0c13; border: 1px solid var(--border); border-radius: 8px; padding: 15px; font-family: 'Fira Code', monospace; font-size: 12px; color: var(--accent); text-align: left; width: 100%; max-width: 500px; margin: 10px 0; white-space: pre-wrap; word-break: break-word; }
+  .demo-box { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 600px; text-align: left; margin-top: 10px; }
+  .demo-box textarea { width: 100%; background: #0a0c13; color: var(--accent); border: 1px solid var(--border); padding: 10px; font-family: 'Fira Code', monospace; font-size: 12px; height: 100px; border-radius: 6px; resize: none; }
+  .demo-box .demo-result { width: 100%; background: #0a0c13; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-family: 'Fira Code', monospace; font-size: 12px; height: 80px; overflow-y: auto; color: #a0aec0; }
+  .arch-diagram { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+  .arch-box { background: var(--slide-bg); border: 2px solid var(--accent); border-radius: 6px; padding: 8px 12px; font-weight: 600; font-size: 12px; color: #fff; }
+  .arch-arrow { font-size: 18px; color: var(--accent); }
+  .toggle-container { display: flex; align-items: center; gap: 10px; margin: 15px 0; font-size: 14px; }
+  .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .3s; border-radius: 28px; }
+  .slider-switch:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+  input:checked + .slider-switch { background-color: var(--success); }
+  input:checked + .slider-switch:before { transform: translateX(22px); }
+  .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: var(--slide-bg); border-top: 1px solid var(--border); flex-shrink: 0; }
+  .btn-nav { background: var(--accent); color: #000; border: none; padding: 8px 16px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .btn-nav:hover { background: var(--accent-hover); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  .slide-counter { font-family: 'Fira Code', monospace; font-size: 12px; color: #64748b; }
+  .action-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 8px 16px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12px; cursor: pointer; border-radius: 6px; margin-top: 8px; }
+  .action-btn:hover { background: var(--accent); color: #000; }
+  @media(min-width: 768px) {
+    .slide { padding: 40px; }
+    h1 { font-size: 48px; margin-bottom: 20px; }
+    h2 { font-size: 28px; margin-bottom: 30px; }
+    p { font-size: 18px; margin-bottom: 15px; }
+    li { font-size: 16px; }
+    .code-block { font-size: 14px; padding: 20px; max-width: 700px; margin: 15px 0; }
+    .demo-box { flex-direction: row; max-width: 900px; gap: 15px; margin-top: 20px; }
+    .demo-box textarea { height: 120px; }
+    .demo-box .demo-result { height: 120px; }
+    .arch-diagram { gap: 15px; margin: 30px 0; }
+    .arch-box { padding: 15px 25px; font-size: 16px; }
+    .arch-arrow { font-size: 24px; }
+    .toggle-container { font-size: 18px; gap: 15px; margin: 20px 0; }
+    .controls { padding: 15px 40px; }
+    .btn-nav { padding: 10px 25px; font-size: 14px; }
+    .slide-counter { font-size: 14px; }
+    .action-btn { padding: 10px 20px; font-size: 14px; margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="slider-container" id="slider-container">
+  <div class="slide active">
+    <h1>C++ Workbench</h1>
+    <h2>Интерактивная презентация проекта</h2>
+    <p>Веб-инструмент для решения учебных задач по C++ с использованием искусственного интеллекта и онлайн-компилятора.</p>
+    <div class="code-block">Студент: Волков Олег<br>Группа: ПО 26-1<br>2026 год</div>
+    <p style="font-size: 12px; color: #64748b;">Свайп влево/вправо или кнопки внизу.</p>
+  </div>
+  <div class="slide">
+    <h2>Проблема и актуальность</h2>
+    <ul>
+      <li>Настройка локальных IDE требует времени.</li>
+      <li>Компиляторы в браузере без ИИ не объясняют ошибки.</li>
+      <li>Нужен инструмент «в одном окне»: условие → код → запуск.</li>
+      <li>Риск утечки API-ключей при публикации клиентского кода.</li>
+    </ul>
+  </div>
+  <div class="slide">
+    <h2>Цель и задачи</h2>
+    <ul>
+      <li>Создать минималистичный веб-решатель задач по C++.</li>
+      <li>Подключить нейросеть для генерации кода по тексту.</li>
+      <li>Реализовать автоматическую компиляцию и вывод результата.</li>
+      <li>Обеспечить безопасное хранение ключей (BYOK).</li>
+      <li>Добавить историю решений и справочник.</li>
+    </ul>
+  </div>
+  <div class="slide">
+    <h2>Архитектура решения</h2>
+    <p>Сайт связывает генерацию, компиляцию и хранение.</p>
+    <div class="arch-diagram">
+      <div class="arch-box">Пользователь<br><span style="font-size: 10px; color: #64748b;">Задает вопрос</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">OpenRouter API<br><span style="font-size: 10px; color: #64748b;">Llama 3.1 8B</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">Wandbox API<br><span style="font-size: 10px; color: #64748b;">gcc-head</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">Результат<br><span style="font-size: 10px; color: #64748b;">stdout / stderr</span></div>
+    </div>
+    <p>Данные не хранятся на сервере. История — в localStorage браузера.</p>
+  </div>
+  <div class="slide">
+    <h2>Стек технологий</h2>
+    <ul>
+      <li><b>Фронтенд:</b> чистый HTML, CSS, JavaScript.</li>
+      <li><b>ИИ:</b> OpenRouter (Llama 3.1 8B Instruct).</li>
+      <li><b>Компиляция:</b> Wandbox API (gcc-head).</li>
+      <li><b>Хранение:</b> localStorage (история и ключ).</li>
+      <li><b>Хостинг:</b> GitHub Pages (личный аккаунт).</li>
+    </ul>
+  </div>
+  <div class="slide">
+    <h2>Безопасность: модель BYOK</h2>
+    <p>Ключ API не хранится в коде. Пользователь вводит его сам, ключ сохраняется только в его браузере.</p>
+    <div class="toggle-container">
+      <span>Демо-режим</span>
+      <label class="switch"><input type="checkbox" id="byok-toggle" onchange="toggleByok()"><span class="slider-switch"></span></label>
+      <span>Реальный API</span>
+    </div>
+    <div id="byok-status" class="code-block" style="text-align: center;">Статус: Демо-режим активен.</div>
+  </div>
+  <div class="slide">
+    <h2>Как это работает</h2>
+    <ol style="text-align: left; max-width: 90%; color: #cbd5e0; font-size: 14px; line-height: 1.6;">
+      <li>Вводим условие задачи в поле «ИИ Ассистент».</li>
+      <li>Нажимаем «Спросить и Скомпилировать».</li>
+      <li>Нейросеть возвращает чистый C++-код.</li>
+      <li>Код автоматически вставляется в редактор слева.</li>
+      <li>Wandbox компилирует и выводит stdout/stderr.</li>
+      <li>Ответ можно сохранить в историю.</li>
+    </ol>
+  </div>
+  <div class="slide">
+    <h2>Живая демонстрация</h2>
+    <p>Отредактируйте код и нажмите кнопку. Компиляция идет на реальном сервере Wandbox.</p>
+    <div class="demo-box">
+      <textarea id="live-code">#include <iostream>
+int main() {
+    std::cout << "Hello, World!" << std::endl;
+    return 0;
+}</textarea>
+      <div class="demo-result" id="live-result">Результат...</div>
+    </div>
+    <button class="action-btn" onclick="compileLive()">Запустить компиляцию</button>
+  </div>
+  <div class="slide">
+    <h2>Что сделано</h2>
+    <ul>
+      <li>Интерфейс редактора и компилятора C++ в браузере.</li>
+      <li>Интеграция нейросети для генерации кода по условию.</li>
+      <li>Безопасный ввод API-ключей (BYOK).</li>
+      <li>История решений и справочник по C++.</li>
+      <li>Публикация на GitHub Pages (личный аккаунт).</li>
+    </ul>
+  </div>
+  <div class="slide">
+    <h2>Планы развития</h2>
+    <ul>
+      <li>Добавить поддержку ввода данных (stdin) в ИИ-сценарий.</li>
+      <li>Расширить справочник примерами задач.</li>
+      <li>Добавить экспорт истории в JSON.</li>
+      <li>Улучшить обработку ошибок компиляции (подсказки ИИ).</li>
+    </ul>
+  </div>
+  <div class="slide">
+    <h2 style="color: var(--accent);">Спасибо за внимание!</h2>
+    <p>Готов ответить на вопросы.</p>
+    <div class="code-block" style="text-align: center;">Ссылка на сайт:<br>https://ov0222866-dot.github.io/cpp-site/</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn-nav" id="prev-btn" onclick="changeSlide(-1)" disabled>← Назад</button>
+  <span class="slide-counter" id="slide-counter">1 / 11</span>
+  <button class="btn-nav" id="next-btn" onclick="changeSlide(1)">Вперед →</button>
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('slide-counter');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  function updateSlide() {
+    slides.forEach((s, index) => { s.classList.toggle('active', index === currentSlide); });
+    counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+    prevBtn.disabled = currentSlide === 0; nextBtn.disabled = currentSlide === slides.length - 1;
+  }
+  function changeSlide(direction) { currentSlide = Math.max(0, Math.min(slides.length - 1, currentSlide + direction)); updateSlide(); }
+  document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') changeSlide(1); if (e.key === 'ArrowLeft') changeSlide(-1); });
+  const slider = document.getElementById('slider-container'); let touchStartX = 0; let touchEndX = 0;
+  slider.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  slider.addEventListener('touchend', (e) => { touchEndX = e.changedTouches[0].screenX; handleSwipe(); }, { passive: true });
+  function handleSwipe() {
+    const swipeThreshold = 50;
+    if (touchEndX < touchStartX - swipeThreshold) changeSlide(1);
+    else if (touchEndX > touchStartX + swipeThreshold) changeSlide(-1);
+  }
+  function toggleByok() {
+    const isChecked = document.getElementById('byok-toggle').checked;
+    const status = document.getElementById('byok-status');
+    if (isChecked) { status.textContent = "Статус: Реальный API. В рабочем проекте пользователь вводит свой ключ OpenRouter."; status.style.borderColor = "var(--success)"; }
+    else { status.textContent = "Статус: Демо-режим активен."; status.style.borderColor = "var(--border)"; }
+  }
+  async function compileLive() {
+    const code = document.getElementById('live-code').value; const resBox = document.getElementById('live-result');
+    resBox.textContent = "Компиляция...";
+    try {
+      const response = await fetch("https://wandbox.org/api/compile.json", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ compiler: "gcc-head", code: code, stdin: "" }) });
+      if (!response.ok) throw new Error("Ошибка сервера");
+      const data = await response.json(); let out = "";
+      if (data.program_message) out += data.program_message;
+      if (data.compiler_error) out += `\n[ОШИБКА]:\n${data.compiler_error}`;
+      resBox.textContent = out.trim() || "Выполнено (нет вывода)";
+    } catch (e) { resBox.textContent = "Ошибка: " + e.message; }
+  }
+  updateSlide();
+</script>
+</body>
+      </html>
